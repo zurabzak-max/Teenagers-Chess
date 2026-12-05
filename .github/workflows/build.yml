@@ -26,6 +26,11 @@ jobs:
       - name: Extract project
         run: unzip -o Teenagers-Chess-Android-Project-1.zip -d project
 
+      - name: Fix Java version
+        working-directory: project/TeenagersChess
+        run: |
+          python3 -c "from pathlib import Path; p=Path('app/build.gradle.kts'); s=p.read_text(); s=s.replace('android {', 'android {\\n    compileOptions {\\n        sourceCompatibility = JavaVersion.VERSION_17\\n        targetCompatibility = JavaVersion.VERSION_17\\n    }', 1); p.write_text(s)"
+
       - name: Build APK
         working-directory: project/TeenagersChess
         run: gradle assembleDebug
