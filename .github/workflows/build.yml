@@ -1,5 +1,5 @@
 
-name: Build Game 3.1 Online
+name: Build NothingGram Chess 3.1
 
 on:
   workflow_dispatch:
@@ -15,11 +15,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check ZIP
-        run: test -f Teenagers-Chess-3.1-Online-Source.zip
+      - name: Check project ZIP
+        run: |
+          test -f NothingGram-Chess-3.1-Android-Project.zip
+          unzip -l NothingGram-Chess-3.1-Android-Project.zip
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -32,8 +34,115 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Extract project
-        run: unzip -o Teenagers-Chess-3.1-Online-Source.zip -d project
+      - name: Extract Android project
+        run: |
+          unzip -o NothingGram-Chess-3.1-Android-Project.zip -d project
+          test -f project/Teenagers-Chess-3.0/app/src/main/assets/index.html
+
+      - name: Apply NothingGram style
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("project/Teenagers-Chess-3.0/app/src/main/assets/index.html")
+          html = p.read_text(encoding="utf-8")
+
+          style = """
+          <style id="nothinggram-theme">
+          :root {
+            --bg:#050505;
+            --panel:#101010;
+            --panel2:#191919;
+            --text:#f7f7f7;
+            --muted:#929292;
+            --accent:#ff3048;
+            --line:#303030;
+            --light:#e9e9e9;
+            --dark:#555;
+            --boardGlow:rgba(255,48,72,.12);
+          }
+          html,body {
+            background:#050505!important;
+            color:#f7f7f7!important;
+            font-family:Arial,system-ui,sans-serif;
+          }
+          body {
+            background-image:
+              radial-gradient(circle at 90% 8%,#242424 0,transparent 28%),
+              linear-gradient(160deg,#050505,#101010 70%,#050505)!important;
+          }
+          .app {max-width:560px}
+          .top {padding:8px 3px 14px}
+          .logo {
+            background:#080808!important;
+            border:1px solid #444!important;
+            border-radius:12px!important;
+            box-shadow:0 0 0 3px #ffffff08!important;
+          }
+          .logo span {
+            color:#ff3048!important;
+            text-shadow:0 0 12px #ff304877!important;
+          }
+          .brand h1 {
+            letter-spacing:1.5px!important;
+            text-transform:uppercase;
+          }
+          .brand small {
+            letter-spacing:3px!important;
+          }
+          .status,.panel,.board-tools,.mode-row {
+            background:#101010!important;
+            border:1px solid #303030!important;
+            border-radius:14px!important;
+            box-shadow:none!important;
+          }
+          .turn {color:#ff4055!important}
+          .board-wrap {
+            background:#090909!important;
+            border:1px solid #454545!important;
+            border-radius:14px!important;
+            box-shadow:0 12px 35px #000!important;
+          }
+          .board {border-radius:7px!important}
+          .sq.light {background:#dedede!important}
+          .sq.dark {background:#555!important}
+          .sq.selected {background:#ff3048!important}
+          .sq.last {box-shadow:inset 0 0 0 4px #ff304899!important}
+          .btn,.iconbtn {
+            background:#151515!important;
+            color:#fff!important;
+            border:1px solid #414141!important;
+            border-radius:11px!important;
+            transition:background .2s,border-color .2s,transform .2s;
+          }
+          .btn.primary,.primary {
+            background:#ff3048!important;
+            color:#fff!important;
+            border-color:#ff3048!important;
+          }
+          .btn:active,.iconbtn:active {
+            transform:scale(.97);
+          }
+          button {font-family:inherit}
+          .note {color:#aaa!important}
+          .overlay {
+            background:#000d!important;
+            backdrop-filter:blur(12px);
+          }
+          .choice,.choices button {
+            background:#151515!important;
+            color:#fff!important;
+            border:1px solid #393939!important;
+            border-radius:12px!important;
+          }
+          ::selection {background:#ff3048;color:white}
+          </style>
+          """
+
+          if 'id="nothinggram-theme"' not in html:
+              html = html.replace("</head>", style + "\\n</head>")
+          p.write_text(html, encoding="utf-8")
+          PY
 
       - name: Build APK
         working-directory: project/Teenagers-Chess-3.0
@@ -42,7 +151,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Game-3.1-Online-APK
+          name: NothingGram-Chess-3.1-APK
           path: project/Teenagers-Chess-3.0/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
