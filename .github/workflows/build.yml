@@ -20,8 +20,8 @@ jobs:
 
       - name: Check project ZIP
         run: |
-          test -f NothingGram-Chess-3.1-Android-Project.zip
-          unzip -l NothingGram-Chess-3.1-Android-Project.zip
+          test -f NothingGram-Chess-3.1-Android-Project-1.zip
+          unzip -l NothingGram-Chess-3.1-Android-Project-1.zip
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -36,7 +36,7 @@ jobs:
 
       - name: Extract Android project
         run: |
-          unzip -o NothingGram-Chess-3.1-Android-Project.zip -d project
+          unzip -o NothingGram-Chess-3.1-Android-Project-1.zip -d project
           test -f project/Teenagers-Chess-3.0/app/src/main/assets/index.html
 
       - name: Apply NothingGram style
@@ -87,9 +87,7 @@ jobs:
             letter-spacing:1.5px!important;
             text-transform:uppercase;
           }
-          .brand small {
-            letter-spacing:3px!important;
-          }
+          .brand small {letter-spacing:3px!important}
           .status,.panel,.board-tools,.mode-row {
             background:#101010!important;
             border:1px solid #303030!important;
@@ -120,9 +118,7 @@ jobs:
             color:#fff!important;
             border-color:#ff3048!important;
           }
-          .btn:active,.iconbtn:active {
-            transform:scale(.97);
-          }
+          .btn:active,.iconbtn:active {transform:scale(.97)}
           button {font-family:inherit}
           .note {color:#aaa!important}
           .overlay {
@@ -140,7 +136,7 @@ jobs:
           """
 
           if 'id="nothinggram-theme"' not in html:
-              html = html.replace("</head>", style + "\\n</head>")
+              html = html.replace("</head>", style + "\n</head>")
           p.write_text(html, encoding="utf-8")
           PY
 
