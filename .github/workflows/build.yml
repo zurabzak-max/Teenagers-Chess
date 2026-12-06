@@ -1,5 +1,5 @@
 
-name: Build Teenagers Chess APK
+name: Build Teenagers Chess 3.0
 
 on:
   workflow_dispatch:
@@ -10,34 +10,31 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Extract project
-        run: unzip -o Teenagers-Chess-Android-Project-1.zip -d project
-
-      - name: Fix Java version
-        working-directory: project/TeenagersChess
-        run: |
-          python3 -c "from pathlib import Path; p=Path('app/build.gradle.kts'); s=p.read_text(); s=s.replace('android {', 'android {\\n    compileOptions {\\n        sourceCompatibility = JavaVersion.VERSION_17\\n        targetCompatibility = JavaVersion.VERSION_17\\n    }', 1); p.write_text(s)"
+      - name: Extract new project
+        run: unzip -o Teenagers-Chess-3.0-Source.zip -d project
 
       - name: Build APK
-        working-directory: project/TeenagersChess
+        working-directory: project/Teenagers-Chess-3.0
         run: gradle assembleDebug
 
-      - name: Save APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Teenagers-Chess-2.0-APK
-          path: project/TeenagersChess/app/build/outputs/apk/debug/*.apk
+          name: Teenagers-Chess-3.0-APK
+          path: project/Teenagers-Chess-3.0/app/build/outputs/apk/debug/*.apk
           
