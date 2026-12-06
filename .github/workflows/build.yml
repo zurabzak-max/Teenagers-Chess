@@ -1,6 +1,5 @@
 
-
-name: Build Teenagers Chess 3.1
+name: Build Teenagers Chess 3.1.1
 
 on:
   workflow_dispatch:
@@ -8,12 +7,21 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout
+      - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Check ZIP file
+        run: |
+          ls -la
+          test -f Teenagers-Chess-3.1.1-Source.zip
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -27,7 +35,12 @@ jobs:
           gradle-version: '8.7'
 
       - name: Extract project
-        run: unzip -o Teenagers-Chess-3.1-Source.zip -d project
+        run: unzip -o Teenagers-Chess-3.1.1-Source.zip -d project
+
+      - name: Verify project
+        run: |
+          test -f project/Teenagers-Chess-3.0/app/build.gradle.kts
+          test -f project/Teenagers-Chess-3.0/app/src/main/AndroidManifest.xml
 
       - name: Build APK
         working-directory: project/Teenagers-Chess-3.0
@@ -36,6 +49,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Teenagers-Chess-3.1-APK
+          name: Teenagers-Chess-3.1.1-APK
           path: project/Teenagers-Chess-3.0/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
           
